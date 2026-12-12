@@ -51,11 +51,13 @@ button{
 <div class="container">
 <h1>SAHIL ADMIN</h1>
 <p>Welcome to Admin Panel</p>
-<input type="email" placeholder="Admin Email">
-<input type="password" placeholder="Password">
-<button onclick="alert('Login system will be connected with Firebase next!')">
-LOGIN
-</button>
+<input type="email" id="email" placeholder="Admin Email" required>
+
+<input type="password" id="password" placeholder="Password" required>
+
+<button onclick="login()">LOGIN</button>
+
+<p id="message"></p>
 </div>
 </body>
 </html>
