@@ -59,5 +59,34 @@ button{
 
 <p id="message"></p>
 </div>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+
+<script>
+const firebaseConfig = {
+  apiKey: "YOUR_API_KEY",
+  authDomain: "YOUR_AUTH_DOMAIN",
+  projectId: "YOUR_PROJECT_ID",
+  appId: "YOUR_APP_ID"
+};
+
+firebase.initializeApp(firebaseConfig);
+
+function login() {
+  const email = document.getElementById("email").value;
+  const password = document.getElementById("password").value;
+  const message = document.getElementById("message");
+
+  message.innerText = "Please wait...";
+
+  firebase.auth().signInWithEmailAndPassword(email, password)
+    .then(() => {
+      message.innerText = "Login Successful!";
+    })
+    .catch((error) => {
+      message.innerText = error.message;
+    });
+}
+</script>
 </body>
 </html>
