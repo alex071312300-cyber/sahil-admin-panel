@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sahil Admin Dashboard</title>
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: #0b1020;
+  color: white;
+  font-family: Arial, sans-serif;
+  padding: 20px;
+}
+
+.container {
+  max-width: 500px;
+  margin: 40px auto;
+  background: #151d32;
+  padding: 25px;
+  border-radius: 15px;
+  text-align: center;
+}
+
+h1 { color: #00e5ff; }
+
+button {
+  width: 100%;
+  padding: 14px;
+  margin-top: 20px;
+  background: #00d9ff;
+  border: 0;
+  border-radius: 8px;
+  font-weight: bold;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+  <h1>SAHIL ADMIN</h1>
+  <h2>Dashboard</h2>
+  <p>Welcome to Admin Panel!</p>
+  <p id="status">Checking login...</p>
+  <button onclick="logout()">LOGOUT</button>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+
+<script>
+const firebaseConfig = {
+  apiKey: "AIzaSyDNdANt9r5lyKsTFCSNPjbq8nVYbvjOeOM",
+  authDomain: "sahil-admin-panel.firebaseapp.com",
+  projectId: "sahil-admin-panel",
+  appId: "1:272601387538:web:21f63a241b54c0653bfecb"
+};
+
+firebase.initializeApp(firebaseConfig);
+
+const auth = firebase.auth();
+
+auth.onAuthStateChanged(user => {
+  if (user && user.uid === "CL6OMUfJg5b3YwY8r5ZF3QXopBg1") {
+    document.getElementById("status").innerText =
+      "Admin Login Successful!";
+  } else {
+    window.location.href = "index.html";
+  }
+});
+
+function logout() {
+  auth.signOut().then(() => {
+    window.location.href = "index.html";
+  });
+}
+</script>
+
+</body>
+</html>
