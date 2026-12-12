@@ -2,51 +2,89 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Sahil Admin Dashboard</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sahil Admin Panel</title>
 
 <style>
 * { box-sizing: border-box; }
 
 body {
   margin: 0;
+  padding: 20px;
   background: #0b1020;
   color: white;
   font-family: Arial, sans-serif;
-  padding: 20px;
 }
 
 .container {
-  max-width: 500px;
-  margin: 40px auto;
+  max-width: 600px;
+  margin: 30px auto;
   background: #151d32;
-  padding: 25px;
+  padding: 22px;
   border-radius: 15px;
-  text-align: center;
 }
 
-h1 { color: #00e5ff; }
+h1 { color: #00e5ff; text-align: center; }
+
+input {
+  width: 100%;
+  padding: 13px;
+  margin: 8px 0;
+  border: 0;
+  border-radius: 7px;
+}
 
 button {
-  width: 100%;
-  padding: 14px;
-  margin-top: 20px;
-  background: #00d9ff;
+  padding: 12px;
   border: 0;
-  border-radius: 8px;
+  border-radius: 7px;
+  background: #00d9ff;
   font-weight: bold;
+  cursor: pointer;
 }
+
+.add-btn { width: 100%; }
+
+.user {
+  background: #0b1020;
+  padding: 12px;
+  margin-top: 12px;
+  border-radius: 8px;
+  overflow-wrap: anywhere;
+}
+
+.delete-btn {
+  background: #ff4545;
+  color: white;
+  margin-top: 8px;
+}
+
+#status { color: #00e5ff; }
 </style>
 </head>
 
 <body>
-
 <div class="container">
-  <h1>SAHIL ADMIN</h1>
-  <h2>Dashboard</h2>
-  <p>Welcome to Admin Panel!</p>
-  <p id="status">Checking login...</p>
-  <button onclick="logout()">LOGOUT</button>
+
+<h1>SAHIL ADMIN</h1>
+<h2>Dashboard</h2>
+
+<p id="status">Checking login...</p>
+
+<button onclick="logout()">LOGOUT</button>
+
+<hr>
+
+<h2>User Management</h2>
+<p>Total Users: <span id="total">0</span></p>
+
+<input id="name" placeholder="Enter User Name">
+<input id="email" type="email" placeholder="Enter User Email">
+
+<button class="add-btn" onclick="addUser()">ADD USER</button>
+
+<div id="users"></div>
+
 </div>
 
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -61,13 +99,13 @@ const firebaseConfig = {
 };
 
 firebase.initializeApp(firebaseConfig);
-
 const auth = firebase.auth();
 
 auth.onAuthStateChanged(user => {
   if (user && user.uid === "CL6OMUfJg5b3YwY8r5ZF3QXopBg1") {
     document.getElementById("status").innerText =
       "Admin Login Successful!";
+    showUsers();
   } else {
     window.location.href = "index.html";
   }
@@ -76,6 +114,71 @@ auth.onAuthStateChanged(user => {
 function logout() {
   auth.signOut().then(() => {
     window.location.href = "index.html";
+  });
+}
+
+function getUsers() {
+  return JSON.parse(localStorage.getItem("sahilUsers") || "[]");
+}
+
+function saveUsers(users) {
+  localStorage.setItem("sahilUsers", JSON.stringify(users));
+}
+
+function addUser() {
+  const name = document.getElementById("name").value.trim();
+  const email = document.getElementById("email").value.trim();
+
+  if (!name || !email) {
+    alert("Enter name and email!");
+    return;
+  }
+
+  const users = getUsers();
+
+  users.push({
+    id: Date.now(),
+    name: name,
+    email: email
+  });
+
+  saveUsers(users);
+
+  document.getElementById("name").value = "";
+  document.getElementById("email").value = "";
+
+  showUsers();
+}
+
+function deleteUser(id) {
+  if (!confirm("Delete this user?")) return;
+
+  const users = getUsers().filter(user => user.id !== id);
+  saveUsers(users);
+  showUsers();
+}
+
+function showUsers() {
+  const users = getUsers();
+  const list = document.getElementById("users");
+
+  document.getElementById("total").innerText = users.length;
+  list.innerHTML = "";
+
+  users.forEach(user => {
+    const box = document.createElement("div");
+    box.className = "user";
+
+    const details = document.createElement("p");
+    details.textContent = user.name + " — " + user.email;
+
+    const button = document.createElement("button");
+    button.className = "delete-btn";
+    button.textContent = "DELETE";
+    button.onclick = () => deleteUser(user.id);
+
+    box.append(details, button);
+    list.appendChild(box);
   });
 }
 </script>
